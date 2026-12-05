@@ -890,7 +890,7 @@
       'My computer shows a window of your own computer here, over Live link: only what you choose to share on its Dewd Desk page, and only while you have My computer open. The picture goes from your computer to these glasses the way a video call does, encrypted; to find a way to each other, both ends ask address servers run by Google and Cloudflare, as video calls do. The display stays on while a picture shows. With your link code, someone else could see what you share.',
       'Say sends the words you write to your computer, which posts them to the Discord channel you set up there.'
     ].forEach(function (text) { copy.appendChild(el('p', '', text)); });
-    copy.appendChild(el('p', 'fine', 'Developer preview 0.4 · Nunito font © The Nunito Project Authors, SIL Open Font License 1.1.'));
+    copy.appendChild(el('p', 'fine', 'Developer preview 0.5 · Nunito font © The Nunito Project Authors, SIL Open Font License 1.1.'));
     screenBody.appendChild(copy);
     var box = el('div', 'stack');
     var done = button('btn main', 'Done', back);

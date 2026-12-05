@@ -108,4 +108,5 @@ span.line { margin: 0; }
 .said li small { display: block; font-size: 13px; color: var(--cream-soft); }
 
 footer.fine { margin: 18px 6px 0; }
+.desk a { color: var(--lavender); font-weight: 800; }
 footer.fine p { margin: 0 0 8px; line-height: 1.45; color: var(--cream-soft); }

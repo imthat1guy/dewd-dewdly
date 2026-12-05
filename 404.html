@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dewd Dewdly</title>
+  <meta name="robots" content="noindex">
+  <style>
+    html, body { min-height: 100%; margin: 0; background: #0D0912; color: #F6E9DA; font: 600 18px/1.45 system-ui, "Segoe UI", sans-serif; }
+    main { max-width: 540px; margin: 0 auto; padding: 12vh 24px 24px; }
+    h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; }
+    p { margin: 0 0 18px; color: #D9C6CF; }
+    a { display: block; margin: 0 0 10px; padding: 14px 18px; border: 2px solid #5A4F70; border-radius: 16px; color: #CDBDFF; font-weight: 800; text-decoration: none; }
+    a:hover, a:focus { border-color: #CDBDFF; outline: none; }
+    a small { display: block; color: #D9C6CF; font-size: 15px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!--
+    Shown by the web host for an address that is not one of the app's pages.
+
+    Addresses here are exact, capital letters included: "Desk.html" typed by hand is not
+    "desk.html". So a page asked for with a capital letter, or without its ".html", is opened all
+    the same. Anything else gets the short list below.
+  -->
+  <main id="lost" hidden>
+    <h1>That page is not here</h1>
+    <p>These are:</p>
+    <a id="to-app" href="./">Dewd Dewdly<small>The app itself, for the glasses</small></a>
+    <a id="to-desk" href="desk.html">Dewd Desk<small>On a computer: show one of its windows in your glasses</small></a>
+    <a id="to-live" href="live.html">Dewd Live<small>On a computer: your Dewd on a stream or a call</small></a>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var PAGES = { '': '', index: '', desk: 'desk.html', live: 'live.html', 'dewd-desk': 'desk.html', 'dewd-live': 'live.html', dewddesk: 'desk.html', dewdlive: 'live.html' };
+
+      /** Where the app's folder starts. On github.io the first part of the path is the project. */
+      function baseOf(host, path) {
+        var parts = path.split('/');
+        return /\.github\.io$/i.test(host) && parts.length > 2 ? '/' + parts[1] + '/' : '/';
+      }
+      /** The page that was meant, as a path, or null when it is none of the app's pages. */
+      function meant(host, path) {
+        var base = baseOf(host, path);
+        var asked = path.slice(base.length).replace(/\/+$/, '').toLowerCase().replace(/\.html?$/, '');
+        if (!Object.prototype.hasOwnProperty.call(PAGES, asked)) return null;
+        var to = base + PAGES[asked];
+        return to === path ? null : to;      // the right address, and still not there: nothing to put right
+      }
+      window.dewdMeant = meant;
+
+      var here = window.location, to = meant(here.hostname, here.pathname);
+      if (to) return here.replace(to + here.search + here.hash);
+      var base = baseOf(here.hostname, here.pathname);
+      document.getElementById('to-app').href = base;
+      document.getElementById('to-desk').href = base + 'desk.html';
+      document.getElementById('to-live').href = base + 'live.html';
+      document.getElementById('lost').hidden = false;
+    })();
+  </script>
+</body>
+</html>

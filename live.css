@@ -78,6 +78,7 @@ html, body.live { background: transparent; }
 .panel p.fine { margin-bottom: 6px; font-size: 15px; }
 .panel p.state { font-size: 18px; color: var(--mint); }
 .panel p.warn { color: var(--amber); }
+.panel a { color: var(--lavender); font-weight: 900; }
 .panel b { color: var(--cream); font-weight: 900; }
 .panel ol { margin: 0 0 12px; padding-left: 24px; font-size: 18px; line-height: 1.5; }
 .panel .line { display: flex; gap: 10px; margin: 0 0 12px; }

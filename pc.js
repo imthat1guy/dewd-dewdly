@@ -32,6 +32,7 @@
   var state = 'idle';               // idle, asking, connecting, live, failed
   var sound = false, invert = false, bar = false, hinted = false, probing = false;
   var offered = '';                 // the thing to press that the words on the display last came with
+  var linkedAt = 0;                 // since when some page of the computer has been on the link
   var moves = { dx: 0, dy: 0, zoom: 0 };
   var askTimer = 0, waitTimer = 0, goneTimer = 0, barTimer = 0, moveTimer = 0, hintTimer = 0;
 
@@ -76,7 +77,11 @@
     } else if (!link.relays) {
       text = 'Connecting...';
     } else if (!deskThere()) {
-      text = 'Looking for your computer. Open ' + app.address() + ' on it.';
+      // A page of the computer is linked, and after a moment it still has not said it is Dewd Desk:
+      // it is the stream page (Dewd Live), which only shows the Dewd.
+      text = link.peers && linkedAt && Date.now() - linkedAt > 3000
+        ? 'Your computer has Dewd Live open, which shows your Dewd. To see your computer, open ' + app.address() + ' on it.'
+        : 'Looking for your computer. Open ' + app.address() + ' on it.';
     } else if (!desk.sharing) {
       text = 'Your computer is there. On its Dewd Desk page, choose Share.';
     } else {
@@ -409,7 +414,10 @@
     status: function () {
       if (!app.status().peers) {                     // no computer on the link: what it last said no longer holds
         desk.at = 0;
+        linkedAt = 0;
         if (state === 'live') probe();
+      } else if (!linkedAt) {
+        linkedAt = Date.now();
       }
       if (wanted && (state === 'idle' || state === 'asking')) ask();
       else paint();

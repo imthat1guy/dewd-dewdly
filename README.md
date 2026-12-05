@@ -132,7 +132,8 @@ your TikTok LIVE, someone else's stream, a file.
 1. Turn Live link on (above). That is how the two find each other.
 2. On the computer open Dewd Desk: wherever the app is hosted, plus `desk.html`. Use Chrome or Edge.
    Type the link code if it asks (it knows the code already if the stream page was linked in the
-   same browser).
+   same browser). Dewd Desk and the stream page (Dewd Live) are two different pages, each with a
+   link to the other; if only Dewd Live is open, My computer on the glasses says so.
 3. Choose **Share a window**. The browser asks which window, tab or screen. For sound as well, pick
    a tab (or the whole screen) and tick its sound box; a single window usually has no sound to give.
 4. On the glasses: More, My computer. The picture comes by itself, and comes back by itself
@@ -274,6 +275,7 @@ A link or QR code can do step 3 for someone else:
 | `pc.js` | My computer, on the glasses: asks for the picture, shows it, sends your swipes |
 | `desk.html`, `desk.js`, `desk.css` | Dewd Desk, on the computer: shares a window, cuts out the glasses' part, posts what you Say |
 | `tick.js` | Keeps Dewd Desk reachable in a background tab, where a page's own timers are slowed |
+| `404.html` | For a mistyped address: a capital letter (`Desk.html`) or a missing `.html` still opens the page |
 | `sw.js` | Opens without a connection after the first visit; keeps artwork it has shown |
 | `.well-known/meta-wearables-manifest.json`, `dewd-icon.svg` | Name and icon in the glasses' app grid |
 | `catalog.js`, `art/` | Generated: the Dewd artwork and its index |

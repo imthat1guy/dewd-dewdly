@@ -67,17 +67,25 @@ function shell(request) {
       if (isGood(response)) cache.put(request, response.clone()).catch(function () { /* storage is full */ });
       return response;
     });
-    var saved = cache.match(request, { ignoreSearch: request.mode === 'navigate' }).then(function (found) {
-      return found || (request.mode === 'navigate' ? cache.match('index.html') : undefined);
-    });
+    var answered = fromNetwork.then(function (response) { return response; }, function () { return null; });
+    var saved = cache.match(request, { ignoreSearch: request.mode === 'navigate' });
     var waited = new Promise(function (resolve) { setTimeout(resolve, NETWORK_WAIT_MS); });
     // Whichever comes first: a good answer from the network, or the wait running out.
     return Promise.race([
-      fromNetwork.then(function (response) { return isGood(response) ? response : null; }, function () { return null; }),
+      answered.then(function (response) { return isGood(response) ? response : null; }),
       waited.then(function () { return null; })
     ]).then(function (fresh) {
       if (fresh) return fresh;
-      return saved.then(function (found) { return found || fromNetwork; });
+      return saved.then(function (found) {
+        if (found) return found;
+        if (request.mode !== 'navigate') return fromNetwork;
+        // A page that was never saved. If the host has answered (with its "no such page", say),
+        // that answer is shown: it knows how to put a mistyped address right. Only with no answer
+        // at all does the app itself open in the page's place.
+        return Promise.race([answered, waited]).then(function (answer) {
+          return answer || cache.match('index.html').then(function (app) { return app || fromNetwork; });
+        });
+      });
     });
   });
 }
