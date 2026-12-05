@@ -1,0 +1,124 @@
+/*
+ * Dewd Dewdly - the stream screen on a computer (live.html).
+ * The Dewd itself is drawn by app.css; this adds only what a wide, see-through screen needs.
+ */
+
+/* live.js sets the background: see-through, black, or a colour to key out. */
+html, body.live { background: transparent; }
+
+/* As wide as the window, 600 units tall, standing on the bottom edge (the edge it ducks behind). */
+.live .world {
+  top: auto;
+  bottom: 0;
+  background: none;
+  transform-origin: 0 100%;
+}
+/* Its name and mood only when asked for (?hud=1): a stream usually wants just the Dewd. */
+.live:not(.with-hud) .hud { display: none !important; }
+
+/* A small light in the corner (?dot=1): grey, the relays are reached, the glasses are here. */
+.dot {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 10;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #6D6477;
+}
+.dot[data-state="relays"] { background: var(--lavender); }
+.dot[data-state="linked"] { background: var(--mint); }
+
+/* Comes into view when the mouse moves, so it is never on a stream by itself. */
+.gear {
+  position: fixed;
+  right: 14px;
+  top: 14px;
+  z-index: 10;
+  height: 38px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.gear.awake, .gear:focus-visible { opacity: 0.92; }
+
+/* ---------------------------------------------------------------------------------------------
+   Setting up
+   --------------------------------------------------------------------------------------------- */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+  background: rgba(8, 5, 12, 0.78);
+}
+.panel .card {
+  width: min(660px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 24px 28px 20px;
+  border: 2px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+}
+.panel h1 { margin: 0 0 2px; font-size: 30px; font-weight: 900; line-height: 1.15; }
+.panel h2 { margin: 16px 0 8px; font-size: 19px; font-weight: 900; color: var(--lavender); }
+.panel p { margin: 0 0 12px; font-size: 17px; line-height: 1.4; color: var(--cream-soft); }
+.panel p.fine { margin-bottom: 6px; font-size: 15px; }
+.panel p.state { font-size: 18px; color: var(--mint); }
+.panel p.warn { color: var(--amber); }
+.panel b { color: var(--cream); font-weight: 900; }
+.panel ol { margin: 0 0 12px; padding-left: 24px; font-size: 18px; line-height: 1.5; }
+.panel .line { display: flex; gap: 10px; margin: 0 0 12px; }
+.panel button {
+  flex: none;
+  height: 52px;
+  padding: 0 22px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-high);
+  font-size: 18px;
+  font-weight: 900;
+}
+.panel button.main { border-color: var(--lavender); color: var(--lavender); }
+.panel button:focus-visible, .panel input:focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
+.panel .code-field {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #120D18;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.panel .code-field::placeholder { color: var(--cream-soft); opacity: 0.45; }
+.panel .addr { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; }
+.panel .addr code {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #120D18;
+  font: 600 14px/1.35 Consolas, "Cascadia Mono", "SF Mono", monospace;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.panel .addr button { height: 40px; padding: 0 14px; font-size: 15px; }
+.panel .foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }

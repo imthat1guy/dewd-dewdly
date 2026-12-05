@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Dewd Dewdly",
+  "description": "Your Dewd, living in your glasses: a small cozy pet that wanders, chats and likes a moonberry now and then.",
+  "appearance": {
+    "icon": { "src": "dewd-icon.svg", "type": "monochrome" },
+    "theme_color": "#8E78D8"
+  }
+}

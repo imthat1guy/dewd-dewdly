@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dewd Dewdly - live</title>
+  <meta name="description" content="Your Dewd on this screen, moved from your glasses: for a stream, a call or a shared window.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="live.css">
+</head>
+<body class="live">
+  <!-- The stream screen: only the Dewd, as wide as the window, standing at the bottom of it. -->
+  <main id="world" class="world">
+    <section id="stage" class="stage">
+      <div id="glow" class="glow"></div>
+      <div id="actor" class="actor" data-glow="soft">
+        <div class="aura"></div>
+        <div id="body" class="body"><div id="sprite" class="sprite"></div></div>
+        <div id="emote" class="emote" hidden></div>
+        <div id="prop" class="prop" hidden></div>
+      </div>
+      <div id="bubble" class="bubble" role="status" hidden><span id="bubble-text"></span></div>
+      <div id="hud" class="hud" hidden><strong id="hud-name"></strong><span id="hud-mood"></span></div>
+    </section>
+  </main>
+
+  <!-- Setting up. Never shown when the page is opened with its code in the address (a stream source). -->
+  <aside id="panel" class="panel" hidden>
+    <div class="card">
+      <h1>Dewd Live</h1>
+      <p>Your Dewd on this screen, moved from your glasses.</p>
+
+      <div id="p-cannot" hidden>
+        <p class="warn">This page can only link from a secure address: its <b>https</b> web address, or <b>localhost</b> on this computer.</p>
+      </div>
+
+      <div id="p-link" hidden>
+        <ol>
+          <li>On your glasses open Dewd Dewdly, then <b>More</b>, <b>Live link</b>, <b>Turn on</b>.</li>
+          <li>Type the code it shows:</li>
+        </ol>
+        <form id="code-form" class="line" autocomplete="off">
+          <input id="code-field" class="code-field" type="text" inputmode="text" spellcheck="false" maxlength="20" placeholder="XXXX XXXX XXXX" aria-label="Link code">
+          <button class="main" type="submit">Link</button>
+        </form>
+        <p id="code-wrong" class="warn" hidden>That is not a whole code: twelve letters and digits.</p>
+      </div>
+
+      <div id="p-linked" hidden>
+        <p id="link-state" class="state"></p>
+        <h2>Put it on a stream</h2>
+        <p class="fine">OBS, Streamlabs or TikTok LIVE Studio: add a Browser (or Link) source with this address. See-through behind the Dewd.</p>
+        <div class="addr"><code id="addr-clear"></code><button type="button" data-copy="addr-clear">Copy</button></div>
+        <p class="fine">A window to share on Discord, or anywhere: black behind the Dewd.</p>
+        <div class="addr"><code id="addr-black"></code><button type="button" data-copy="addr-black">Copy</button></div>
+        <p class="fine">A green screen to key out.</p>
+        <div class="addr"><code id="addr-green"></code><button type="button" data-copy="addr-green">Copy</button></div>
+        <p class="fine">Whoever has one of these addresses can see and move your Dewd, so keep them to yourself. On this page the arrow keys move the Dewd, F fills the screen and H brings this panel back.</p>
+        <div class="foot">
+          <button id="unlink" type="button">Unlink</button>
+          <button id="hide" class="main" type="button">Show my Dewd</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <button id="gear" class="gear" type="button" aria-label="Set up Dewd Live" hidden>Set up</button>
+  <div id="dot" class="dot" hidden></div>
+
+  <noscript><p class="plain">Dewd Live needs JavaScript.</p></noscript>
+
+  <script>window.DEWD_STORE_KEY = 'dewdly.screen.v1';</script>
+  <script src="catalog.js"></script>
+  <script src="engine.js"></script>
+  <script src="stage.js"></script>
+  <script src="link.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>

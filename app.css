@@ -1,0 +1,520 @@
+/*
+ * Dewd Dewdly for Meta Ray-Ban Display.
+ *
+ * The display adds light to what you see: black adds none, so black is see-through. Everything
+ * here is drawn on black in the app's lamp-lit dusk colours, with bright text and bounded
+ * surfaces, and nothing covers more of your view than it has to.
+ */
+
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --cream: #F6E9DA;
+  --cream-soft: #D9C6CF;
+  --lavender: #CDBDFF;
+  --amber: #F6BF7A;
+  --mint: #94D9BD;
+  --rose: #FFB1C0;
+  --surface: #1C1524;
+  --surface-high: #3A2E45;
+  --line: rgba(205, 189, 255, 0.42);
+  --size: 152px;
+  --floor: 478px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--cream);
+}
+
+body {
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  overflow: hidden;
+  background: #000;
+  transform-origin: 0 0;
+}
+
+.plain { margin: 40px; font-size: 22px; text-align: center; }
+
+/* ---------------------------------------------------------------------------------------------
+   The stage
+   --------------------------------------------------------------------------------------------- */
+
+.stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* The whole stage is one control: select it to open the care menu. */
+.stage-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+
+/* A soft pool of light where it stands (a shadow would be invisible on this display). */
+.glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: var(--size);
+  height: calc(var(--size) * 0.2);
+  margin-left: calc(var(--size) * -0.5);
+  margin-top: calc(var(--size) * -0.1);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(205, 189, 255, 0.34), rgba(205, 189, 255, 0.12) 62%, rgba(205, 189, 255, 0));
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* A faint halo behind it, so a dark Dewd still reads as a shape against the room. */
+.aura {
+  position: absolute;
+  left: calc(var(--size) * -0.85);
+  top: calc(var(--size) * -1.32);
+  width: calc(var(--size) * 1.7);
+  height: calc(var(--size) * 1.7);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(246, 233, 218, 0.2), rgba(246, 233, 218, 0.07) 56%, rgba(246, 233, 218, 0));
+}
+.actor[data-glow="off"] .aura { display: none; }
+.actor[data-glow="bright"] .aura {
+  background: radial-gradient(closest-side, rgba(246, 233, 218, 0.4), rgba(246, 233, 218, 0.15) 56%, rgba(246, 233, 218, 0));
+}
+
+.body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.sprite { position: absolute; }
+.sheet {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 700% 100%;
+}
+.clip { display: block; width: 100%; height: 100%; }
+.eggart { width: 100%; height: 100%; background: center / contain no-repeat; }
+
+.emote {
+  position: absolute;
+  left: calc(var(--size) * 0.46);
+  top: calc(var(--size) * -0.86);
+  width: 48px;
+  height: 48px;
+  animation: emote-in 0.3s ease-out both;
+}
+.emote-left { left: calc(var(--size) * -0.46 - 48px); }
+.emote svg { display: block; width: 100%; height: 100%; }
+.emote-zzz { animation: emote-in 0.3s ease-out both, doze 3.2s steps(8) 0.3s infinite; }
+
+.prop {
+  position: absolute;
+  left: calc(var(--size) * -0.92);
+  top: calc(var(--size) * -0.62);
+  width: 62px;
+  height: 62px;
+  background: center / contain no-repeat;
+}
+.prop-right { left: calc(var(--size) * 0.92 - 62px); --side: -1; }
+.prop-moonberry { animation: to-mouth 2.3s ease-in both; }
+.prop-ball { animation: bounce 0.6s ease-out 4 alternate both; }
+.prop-soap { animation: scrub 0.4s ease-in-out 6 alternate both; }
+
+.bubble {
+  position: absolute;
+  z-index: 5;
+  max-width: 340px;
+  padding: 9px 18px 11px;
+  border: 2.5px solid var(--cream);
+  border-radius: 24px;
+  background: var(--surface);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+  text-align: center;
+  pointer-events: none;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -9.5px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-right: 2.5px solid var(--cream);
+  border-bottom: 2.5px solid var(--cream);
+  border-bottom-right-radius: 4px;
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+.bubble.pop { animation: pop 0.22s ease-out both; }
+
+.hud {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  top: 24px;
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  animation: fade-in 0.4s ease-out both;
+}
+.hud strong { display: block; font-size: 27px; font-weight: 900; line-height: 1.15; }
+.hud span { display: block; margin-top: 2px; font-size: 20px; color: var(--cream-soft); line-height: 1.25; }
+
+.hint {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 30px;
+  z-index: 4;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--lavender);
+  text-align: center;
+  pointer-events: none;
+  animation: fade-in 0.5s ease-out both;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   The care menu
+   --------------------------------------------------------------------------------------------- */
+
+.menu { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.menu > * { pointer-events: auto; }
+
+.status {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 20px;
+  text-align: center;
+  animation: fade-in 0.25s ease-out both;
+}
+.status strong { display: block; font-size: 27px; font-weight: 900; line-height: 1.15; }
+.status > span { display: block; margin-top: 2px; font-size: 20px; color: var(--cream-soft); line-height: 1.25; }
+
+.meters { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.meter { width: 118px; }
+.meter b { display: block; margin-bottom: 5px; font-size: 18px; font-weight: 800; color: var(--cream); }
+.meter i {
+  display: block;
+  height: 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.meter i::before {
+  content: "";
+  display: block;
+  width: var(--value, 0%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--colour, var(--lavender));
+}
+
+.actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  animation: rise 0.22s ease-out both;
+}
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 126px;
+  height: 90px;
+  padding: 5px;
+  border: 2.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.icon { display: block; width: 44px; height: 44px; background: center / contain no-repeat; }
+.icon-moonberry { background-image: url("art/cozy/props/moonberry.webp"); }
+.icon-ball { background-image: url("art/cozy/props/ball.webp"); }
+.icon-soap { background-image: url("art/cozy/props/soap.webp"); }
+.icon-more { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.icon-more i { width: 9px; height: 9px; border-radius: 50%; background: var(--lavender); }
+
+/* Focus is shown by shape as well as colour: a brighter, thicker edge and a lift. */
+.action:focus, .row:focus, .tile:focus, .tab:focus, .btn:focus, .field:focus, .pc-bar button:focus {
+  outline: none;
+  border-color: var(--cream);
+  background-color: var(--surface-high);
+  box-shadow: 0 0 0 3.5px var(--lavender);
+}
+.action:focus { transform: translateY(-5px); }
+
+/* ---------------------------------------------------------------------------------------------
+   Screens: more, choosing a Dewd, its name, about
+   --------------------------------------------------------------------------------------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 18px;
+  background: #000;
+}
+.screen header { flex: none; margin-bottom: 8px; text-align: center; }
+.screen h1 { margin: 0; font-size: 30px; font-weight: 900; line-height: 1.15; }
+.screen header p { margin: 4px 0 0; font-size: 20px; color: var(--cream-soft); line-height: 1.25; }
+.screen header p:empty { display: none; }
+
+/* One scroll owner. Its edges fade, which is the cue that there is more above or below. */
+.screen-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 8px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+}
+.screen-body::-webkit-scrollbar { display: none; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0 0 9px;
+  padding: 10px 20px;
+  border: 2.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  scroll-margin: 22px;
+}
+.row em { flex: none; max-width: 62%; font-style: normal; font-size: 21px; color: var(--lavender); text-align: right; }
+.row.quiet { justify-content: center; border-style: dashed; color: var(--cream-soft); }
+
+.screen-top { flex: none; }
+.screen-top:empty { display: none; }
+.tabs { display: flex; gap: 10px; margin: 0 8px 2px; }
+.tab {
+  flex: 1 1 0;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 2.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 21px;
+  font-weight: 800;
+}
+.tab[aria-pressed="true"] { border-color: var(--lavender); color: var(--lavender); }
+.tab[aria-pressed="true"]::before { content: "\2713\00a0"; }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 4px 9px;
+  border: 2.5px solid transparent;
+  border-radius: 20px;
+  background: none;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+  scroll-margin: 24px;
+}
+.grid.four .tile { font-size: 17px; }
+.tile .thumb { flex: none; width: 92px; height: 92px; background-repeat: no-repeat; }
+.tile small { display: block; font-size: 16px; font-weight: 800; color: var(--mint); }
+.group {
+  grid-column: 1 / -1;
+  margin: 10px 0 0 6px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--lavender);
+  text-align: left;
+}
+
+.stack { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stack p { margin: 0; font-size: 21px; line-height: 1.3; text-align: center; color: var(--cream-soft); }
+.stack p strong { color: var(--cream); font-weight: 900; }
+.copy p { margin: 0 0 12px; font-size: 20px; line-height: 1.32; color: var(--cream); }
+.copy p.fine { font-size: 17px; color: var(--cream-soft); }
+/* Live link: where to go on the computer, and the code to type there. */
+.stack p.where { font-size: 20px; color: var(--lavender); overflow-wrap: anywhere; }
+.stack p.code { font-size: 40px; font-weight: 900; letter-spacing: 1px; color: var(--cream); white-space: nowrap; }
+
+.btn {
+  min-width: 250px;
+  min-height: 60px;
+  padding: 10px 26px;
+  border: 2.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  font-size: 23px;
+  font-weight: 900;
+  scroll-margin: 22px;
+}
+.btn.main { border-color: var(--lavender); color: var(--lavender); }
+
+.field {
+  width: 100%;
+  height: 66px;
+  padding: 0 20px;
+  border: 2.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  font-size: 27px;
+  font-weight: 800;
+  text-align: center;
+}
+.field::placeholder { color: var(--cream-soft); opacity: 0.7; }
+
+.parade { display: flex; justify-content: center; gap: 4px; margin: 6px 0 2px; }
+.parade span { width: 96px; height: 96px; background-repeat: no-repeat; animation: bob 2.4s ease-in-out infinite; }
+.parade span:nth-child(2) { animation-delay: -0.8s; }
+.parade span:nth-child(3) { animation-delay: -1.6s; }
+
+/* ---------------------------------------------------------------------------------------------
+   My computer: a window of your computer, filling the display (pc.js)
+   --------------------------------------------------------------------------------------------- */
+
+.pc { position: absolute; inset: 0; z-index: 8; overflow: hidden; background: #000; }
+.pc-video { position: absolute; left: 0; top: 0; width: 600px; height: 600px; object-fit: contain; background: #000; }
+/* A white page is a wall of light on this display: turned dark, with its colours kept. */
+.pc-video.invert { filter: invert(1) hue-rotate(180deg); }
+.pc-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 52px;
+  text-align: center;
+}
+.pc-note p { margin: 0 0 8px; font-size: 24px; line-height: 1.32; color: var(--cream); overflow-wrap: anywhere; }
+.pc-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  animation: rise 0.2s ease-out both;
+}
+.pc-bar button {
+  min-width: 66px;
+  height: 58px;
+  padding: 0 16px;
+  border: 2.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  font-size: 21px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.pc-bar button[data-pc="in"], .pc-bar button[data-pc="out"] { padding: 0 0 4px; font-size: 34px; line-height: 1; }
+.pc .hint { text-shadow: 0 0 6px #000, 0 0 12px #000; }
+
+/* ---------------------------------------------------------------------------------------------
+   Motion
+   --------------------------------------------------------------------------------------------- */
+
+@keyframes pop { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes emote-in { from { transform: translateY(12px) scale(0.6); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes doze { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.55; transform: translateY(-5px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes to-mouth {
+  0% { transform: translate(-6px, -34px) scale(0.6); opacity: 0; }
+  14% { transform: translate(0, 0) scale(1); opacity: 1; }
+  38% { transform: translate(0, 0) scale(1); opacity: 1; }
+  72% { transform: translate(calc(var(--size) * 0.74 * var(--side, 1)), calc(var(--size) * 0.02)) scale(0.62); opacity: 1; }
+  100% { transform: translate(calc(var(--size) * 0.8 * var(--side, 1)), calc(var(--size) * 0.04)) scale(0.1); opacity: 0; }
+}
+@keyframes bounce { from { transform: translateY(calc(var(--size) * 0.08)) scale(1.04, 0.94); } to { transform: translateY(calc(var(--size) * -0.34)); } }
+@keyframes scrub { from { transform: translate(-5px, -6px) rotate(-10deg); } to { transform: translate(7px, 6px) rotate(10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .emote, .emote-zzz, .prop-moonberry, .prop-ball, .prop-soap, .bubble.pop, .hud, .hint, .status, .actions, .parade span, .pc-bar {
+    animation: none;
+  }
+  .action:focus { transform: none; }
+}

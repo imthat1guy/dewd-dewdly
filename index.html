@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dewd Dewdly</title>
+  <meta name="description" content="Your Dewd, living in your glasses: a small cozy pet that wanders, chats and likes a moonberry now and then.">
+  <meta name="mrbd-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Authored 600 x 600 (the Meta Ray-Ban Display viewport) and scaled to fit anything else. -->
+  <main id="world" class="world">
+
+    <!-- The stage: black is see-through on the glasses, so the Dewd stands in the room. -->
+    <section id="stage" class="stage" hidden>
+      <button id="stage-btn" class="stage-btn" type="button" aria-label="Open the care menu"></button>
+      <div id="glow" class="glow"></div>
+      <div id="actor" class="actor" data-glow="soft">
+        <div class="aura"></div>
+        <div id="body" class="body"><div id="sprite" class="sprite"></div></div>
+        <div id="emote" class="emote" hidden></div>
+        <div id="prop" class="prop" hidden></div>
+      </div>
+      <div id="bubble" class="bubble" role="status" hidden><span id="bubble-text"></span></div>
+      <div id="hud" class="hud" hidden><strong id="hud-name"></strong><span id="hud-mood"></span></div>
+      <p id="hint" class="hint" hidden></p>
+    </section>
+
+    <!-- The care menu, over the stage. -->
+    <section id="menu" class="menu" aria-label="Care" hidden>
+      <div class="status">
+        <strong id="menu-name"></strong>
+        <span id="menu-mood"></span>
+        <div id="meters" class="meters"></div>
+      </div>
+      <div class="actions">
+        <button class="action" type="button" data-care="feed"><span class="icon icon-moonberry"></span>Feed</button>
+        <button class="action" type="button" data-care="play"><span class="icon icon-ball"></span>Play</button>
+        <button class="action" type="button" data-care="clean"><span class="icon icon-soap"></span>Bath</button>
+        <button class="action" type="button" data-more><span class="icon icon-more"><i></i><i></i><i></i></span>More</button>
+      </div>
+    </section>
+
+    <!-- Every other screen is built into this one. -->
+    <section id="screen" class="screen" hidden>
+      <header>
+        <h1 id="screen-title"></h1>
+        <p id="screen-sub"></p>
+      </header>
+      <div id="screen-top" class="screen-top"></div>
+      <div id="screen-body" class="screen-body"></div>
+    </section>
+
+    <!-- My computer: a window of your computer, shown here while this is open (see pc.js). -->
+    <section id="pc" class="pc" aria-label="My computer" hidden>
+      <video id="pc-video" class="pc-video" playsinline muted></video>
+      <div id="pc-note" class="pc-note" hidden>
+        <p id="pc-text" role="status"></p>
+        <button id="pc-act" class="btn main" type="button" hidden>Try again</button>
+        <button id="pc-say" class="btn" type="button" hidden>Say</button>
+      </div>
+      <div id="pc-bar" class="pc-bar" hidden>
+        <button type="button" data-pc="in" aria-label="Zoom in">+</button>
+        <button type="button" data-pc="out" aria-label="Zoom out">&minus;</button>
+        <button type="button" data-pc="sound" hidden>Sound off</button>
+        <button type="button" data-pc="invert">Invert</button>
+        <button type="button" data-pc="say" hidden>Say</button>
+      </div>
+      <p id="pc-hint" class="hint" hidden></p>
+    </section>
+
+    <noscript><p class="plain">Dewd Dewdly needs JavaScript to wake your Dewd.</p></noscript>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="engine.js"></script>
+  <script src="stage.js"></script>
+  <script src="link.js"></script>
+  <script src="pc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

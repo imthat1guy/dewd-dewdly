@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dewd Desk</title>
+  <meta name="description" content="A window of this computer, shown in your glasses: Discord, a TikTok LIVE, a stream, anything open here.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0D0912">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body class="desk">
+  <main class="page">
+    <header class="top">
+      <img src="icon.svg" alt="" width="56" height="56">
+      <div>
+        <h1>Dewd Desk</h1>
+        <p>A window of this computer, shown in your glasses: Discord, a TikTok LIVE, a stream, anything open here.</p>
+      </div>
+    </header>
+
+    <section id="d-cannot" class="card" hidden>
+      <p class="warn">This page can only link from a secure address: its <b>https</b> web address, or <b>localhost</b> on this computer.</p>
+    </section>
+    <section id="d-old" class="card" hidden>
+      <p class="warn">This browser cannot share a window with a page. Open Dewd Desk in Chrome or Edge on a computer.</p>
+    </section>
+
+    <!-- 1 -->
+    <section id="d-link" class="card">
+      <h2><i>1</i> Link your glasses</h2>
+      <div id="d-code" hidden>
+        <ol>
+          <li>On your glasses open Dewd Dewdly, then <b>More</b>, <b>Live link</b>, <b>Turn on</b>.</li>
+          <li>Type the code it shows:</li>
+        </ol>
+        <form id="code-form" class="line" autocomplete="off">
+          <input id="code-field" class="code-field" type="text" inputmode="text" spellcheck="false" maxlength="20" placeholder="XXXX XXXX XXXX" aria-label="Link code">
+          <button class="main" type="submit">Link</button>
+        </form>
+        <p id="code-wrong" class="warn" hidden>That is not a whole code: twelve letters and digits.</p>
+      </div>
+      <div id="d-linked" class="line spread" hidden>
+        <p id="link-state" class="state" role="status"></p>
+        <button id="unlink" type="button">Unlink</button>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="d-share" class="card">
+      <h2><i>2</i> Share a window</h2>
+      <p>Your browser asks which window, tab or screen. Nothing is shared before you pick one, and <b>Stop sharing</b> ends it. To hear it in your glasses too, pick a tab (or the whole screen) and tick its sound box. Keep a shared window open: a minimised one stops changing.</p>
+      <div class="line">
+        <button id="share" class="main" type="button">Share a window</button>
+        <button id="stop" type="button" hidden>Stop sharing</button>
+        <label class="pick">Picture
+          <select id="mode">
+            <option value="text">Sharp writing: chat, pages</option>
+            <option value="video">Smooth video: streams</option>
+          </select>
+        </label>
+      </div>
+      <p id="share-state" class="state" role="status"></p>
+      <p id="share-slow" class="warn" hidden>This browser sends a slower picture while this page is in a background tab. Chrome and Edge keep it smooth.</p>
+      <div id="views" class="views" hidden>
+        <figure>
+          <canvas id="map" width="320" height="200" aria-label="The shared window, with the part your glasses see marked"></canvas>
+          <figcaption>
+            <span>Click to point your glasses somewhere.</span>
+            <span class="zoom">
+              <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+              <output id="zoom-label"></output>
+              <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+            </span>
+          </figcaption>
+        </figure>
+        <figure>
+          <video id="preview" width="200" height="200" muted playsinline autoplay></video>
+          <figcaption><span>What your glasses see</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="d-look" class="card">
+      <h2><i>3</i> Look from your glasses</h2>
+      <p>Open Dewd Dewdly, then <b>More</b>, <b>My computer</b>. Swipe to look around; pinch for zoom, sound and more.</p>
+      <p id="look-state" class="state" role="status"></p>
+      <p id="ice-wrong" class="warn" hidden>The servers named in <b>desk.html</b> (DEWD_ICE) are not all written as they must be: each needs one address starting with stun:, turn: or turns:. The ones that are not were left out.</p>
+    </section>
+
+    <!-- 4 -->
+    <section id="d-say" class="card">
+      <h2><i>4</i> Answer on Discord from your glasses <em>optional</em></h2>
+      <p>What you write in your glasses (pinch, then <b>Say</b>) is posted to one Discord channel by this page, through a webhook of that channel. It shows up under the webhook's name, not as your own account, and it works in servers where you may manage webhooks.</p>
+      <div id="say-setup">
+        <p class="fine">In Discord: <b>Edit Channel</b>, <b>Integrations</b>, <b>Webhooks</b>, <b>New Webhook</b>, <b>Copy Webhook URL</b>. Paste it here. It is kept in this browser only and never sent to your glasses. Anyone who has it can post to that channel, so treat it like a password.</p>
+        <form id="hook-form" class="line" autocomplete="off">
+          <input id="hook-field" class="text-field" type="password" spellcheck="false" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." aria-label="Webhook address">
+          <button class="main" type="submit">Save</button>
+        </form>
+        <p id="hook-wrong" class="warn" hidden>That is not a Discord webhook address.</p>
+      </div>
+      <div id="say-ready" hidden>
+        <div class="line spread">
+          <p id="hook-state" class="state"></p>
+          <span class="line">
+            <button id="hook-test" type="button">Send a test</button>
+            <button id="hook-remove" type="button">Remove</button>
+          </span>
+        </div>
+        <ul id="said" class="said" aria-label="Sent from your glasses"></ul>
+      </div>
+    </section>
+
+    <footer class="fine">
+      <p>The picture goes from this computer to your glasses the way a video call does, encrypted, and only while this page is sharing and your glasses have My computer open. To find a way to each other, both ends ask address servers run by Google and Cloudflare, as video calls do; the picture does not pass through them. Anyone with your link code could see what you share, so keep the code to yourself.</p>
+      <p>This page can stay in a background tab. Closing it, or the browser's own Stop sharing, ends everything.</p>
+    </footer>
+  </main>
+
+  <noscript><p class="plain">Dewd Desk needs JavaScript.</p></noscript>
+
+  <!--
+    Away from home the picture sometimes cannot find a way from this computer to the glasses.
+    A relay of your own (a TURN server) fixes that. Put its address here and remove the two
+    comment lines around the script. It is passed on to the glasses; one address per entry.
+  -->
+  <!--
+  <script>
+    window.DEWD_ICE = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'turn:turn.example.org:3478', username: 'name', credential: 'password' }
+    ];
+  </script>
+  -->
+  <script src="link.js"></script>
+  <script src="desk.js"></script>
+</body>
+</html>
