@@ -201,6 +201,12 @@ Dewd Desk can sit in a background tab. In Chrome and Edge the picture stays smoo
 browsers send a slower picture from a background tab, and the page says so. While a picture shows,
 the glasses keep their display on and decode video, which uses battery: Back when you are done.
 
+Dewd Desk may be open twice (a tab left open yesterday, say). The glasses keep the pages apart:
+they show the one that is sharing, stay with it, and what you Say is posted once. And when a
+picture does not reach the glasses, Dewd Desk says so under "Look from your glasses": that the
+picture found no way to them (the network between the two), or that they asked and then did not
+take it.
+
 **Going live from the glasses' camera** is not something this app can do: a Web App gets neither
 the camera nor the microphone. Two ways that do work. Phone apps built on Meta's Wearables Device
 Access Toolkit can take the camera and send it on to TikTok, Twitch and others; several exist, so

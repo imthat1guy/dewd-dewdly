@@ -28,7 +28,10 @@
   var wanted = false;               // the picture is wanted: the view is open, or only covered for a moment
   var shown = false;                // the view itself is on the display
   var peer = null, session = '', wasLive = false;
-  var desk = { at: 0, sharing: false, sound: false, say: false };     // what the computer last said of itself
+  var from = '';                    // which Dewd Desk page the picture comes from
+  var NONE = { id: '', at: 0, sharing: false, sound: false, say: false };
+  var desks = {};                   // what each Dewd Desk page of the computer last said of itself, by who it is
+  var desk = NONE;                  // the one of them that counts just now (see pick)
   var state = 'idle';               // idle, asking, connecting, live, failed
   var sound = false, invert = false, bar = false, hinted = false, probing = false;
   var offered = '';                 // the thing to press that the words on the display last came with
@@ -38,7 +41,39 @@
 
   function can() { return !!(window.RTCPeerConnection && D.link && D.link.supported); }
   function tell(type, body) { return !!(D.link && D.link.isOn() && D.link.send(type, body)); }
-  function deskThere() { return Date.now() - desk.at < DESK_FRESH_MS; }
+  /**
+   * Dewd Desk can be open more than once on the computer: a tab left open yesterday, say, next to
+   * the one that is sharing. Each is kept apart here, and one of them counts: the one whose picture
+   * is on its way or showing; failing that one that is sharing; failing that whichever spoke last.
+   */
+  function pick() {
+    var now = Date.now(), best = null, bestRank = -1;
+    Object.keys(desks).forEach(function (id) {
+      var one = desks[id];
+      // Gone: silent for too long, or the link heard it say goodbye (its tab was closed or reloaded).
+      if (now - one.at >= DESK_FRESH_MS || (D.link && D.link.has && !D.link.has(id))) {
+        delete desks[id];
+        return;
+      }
+      var rank = one.sharing ? (id === from ? 2 : 1) : 0;
+      if (rank > bestRank || (rank === bestRank && one.at > best.at)) {
+        best = one;
+        bestRank = rank;
+      }
+    });
+    desk = best || NONE;
+    return desk;
+  }
+  function deskThere() { return pick().at > 0; }
+  /** The page of the computer that can post what is said, if there is one: the one in use first. */
+  function sayTo() {
+    if (pick().say) return desk.id;
+    var best = null;
+    Object.keys(desks).forEach(function (id) {
+      if (desks[id].say && (!best || desks[id].at > best.at)) best = desks[id];
+    });
+    return best ? best.id : '';
+  }
 
   try {
     invert = JSON.parse(window.localStorage.getItem(PREFS_KEY) || '{}').invert === true;
@@ -50,13 +85,15 @@
 
   function paint() {
     if (!refs) return;
+    pick();
+    var sayable = !!sayTo();
     Array.prototype.forEach.call(refs.bar.querySelectorAll('[data-pc]'), function (node) {
       var what = node.getAttribute('data-pc');
       if (what === 'sound') {
         node.hidden = !desk.sound;
         node.textContent = sound ? 'Sound on' : 'Sound off';
       } else if (what === 'say') {
-        node.hidden = !desk.say;
+        node.hidden = !sayable;
       }
     });
     refs.video.classList.toggle('invert', invert);
@@ -93,7 +130,7 @@
     refs.act.textContent = act === 'link' ? 'Live link' : 'Try again';
     refs.act.setAttribute('data-act', act);
     // Words can still go to your computer when its picture cannot come (away from home, say).
-    var say = !!text && act !== 'link' && deskThere() && desk.say;
+    var say = !!text && act !== 'link' && sayable;
     refs.say.hidden = !say;
     refs.video.style.visibility = state === 'live' ? 'visible' : 'hidden';
     if (state !== 'live') showBar(false);
@@ -136,8 +173,11 @@
     if (!wanted) return;
     if (can() && D.state.live.on && (state === 'idle' || state === 'asking')) {
       state = 'asking';
-      // A computer that is there and not sharing says so by itself the moment it starts.
-      if (!deskThere() || desk.sharing) tell('look', { on: true });
+      // A computer that is there and not sharing says so by itself the moment it starts. One that
+      // has not been heard yet is asked whoever it is; a known one is asked by name, so that with
+      // Dewd Desk open twice only one page sends its picture.
+      if (!deskThere()) tell('look', { on: true });
+      else if (desk.sharing) tell('look', { on: true, to: desk.id });
       askTimer = window.setTimeout(ask, ASK_MS);
     }
     paint();
@@ -148,6 +188,7 @@
     var old = peer;
     peer = null;
     session = '';
+    from = '';
     wasLive = false;
     if (old) {
       old.ontrack = old.onconnectionstatechange = null;
@@ -186,6 +227,11 @@
       return packets;
     });
   }
+  /** The page this picture comes from is no longer on the link: closed, reloaded, or the link is down. */
+  function gone() {
+    if (!app.status().peers) return true;
+    return !!(from && D.link && D.link.has && !D.link.has(from));
+  }
   /**
    * The link says the computer's page has gone. A picture that is still arriving is left alone
    * (the link can drop while the picture is fine); one that has stopped as well is let go at once,
@@ -199,7 +245,7 @@
       window.setTimeout(function () {
         arrived(mine).then(function (after) {
           probing = false;
-          if (peer === mine && state === 'live' && !app.status().peers && after <= before) lost();
+          if (peer === mine && state === 'live' && gone() && after <= before) lost();
         }, function () { probing = false; });
       }, 2500);
     }, function () { probing = false; });
@@ -253,9 +299,16 @@
   /** The computer offers its picture: take it. */
   function answer(message) {
     if (!wanted || !can() || typeof message.sdp !== 'string' || typeof message.sid !== 'string') return;
+    pick();
+    if (peer && from && message.id !== from && desks[from]) {
+      // Dewd Desk is open twice and both pages offer their picture: one is enough. The other is told.
+      tell('rtc', { to: message.id, kind: 'bye', sid: message.sid });
+      return;
+    }
     hangUp('connecting');
     window.clearTimeout(askTimer);
-    var mine, from = message.id, sid = message.sid;
+    var mine, who = message.id, sid = message.sid;
+    from = who;
     var servers = ICE.concat(extraServers(message.ice));
     try {
       mine = peer = new window.RTCPeerConnection({ iceServers: servers });
@@ -298,7 +351,7 @@
     }).then(function () {
       return gathered(mine, servers.length > 0);
     }).then(function () {
-      if (peer === mine) tell('rtc', { to: from, kind: 'answer', sid: sid, sdp: mine.localDescription.sdp });
+      if (peer === mine) tell('rtc', { to: who, kind: 'answer', sid: sid, sdp: mine.localDescription.sdp });
     }).catch(function () {
       if (peer === mine) lost();
     });
@@ -317,7 +370,9 @@
     moveTimer = window.setTimeout(function () {
       var going = moves;
       moves = { dx: 0, dy: 0, zoom: 0 };
-      if (wanted && state === 'live' && (going.dx || going.dy || going.zoom)) tell('move', going);
+      if (!wanted || state !== 'live' || !(going.dx || going.dy || going.zoom)) return;
+      if (from) going.to = from;
+      tell('move', going);
     }, 60);
   }
 
@@ -391,9 +446,12 @@
     /** A message from the computer, by the Live link. */
     message: function (message) {
       if (message.t === 'desk') {
-        desk = { at: Date.now(), sharing: message.sharing === true, sound: message.sound === true, say: message.say === true };
+        if (typeof message.id !== 'string' || !message.id) return;
+        desks[message.id] = { id: message.id, at: Date.now(), sharing: message.sharing === true, sound: message.sound === true, say: message.say === true };
         if (wanted) {
-          if (!desk.sharing && (state === 'connecting' || state === 'live')) {
+          // The page this picture comes from has stopped sharing: the picture is over. What another
+          // page says of itself (Dewd Desk open twice) does not end it.
+          if (message.id === from && message.sharing !== true && (state === 'connecting' || state === 'live')) {
             hangUp('idle');
             app.awake();
           }
@@ -413,12 +471,13 @@
     /** The link's own state changed (the app says so): the words on the display follow. */
     status: function () {
       if (!app.status().peers) {                     // no computer on the link: what it last said no longer holds
-        desk.at = 0;
+        desks = {};
+        desk = NONE;
         linkedAt = 0;
-        if (state === 'live') probe();
       } else if (!linkedAt) {
         linkedAt = Date.now();
       }
+      if (state === 'live' && gone()) probe();
       if (wanted && (state === 'idle' || state === 'asking')) ask();
       else paint();
     },
@@ -446,7 +505,11 @@
     /** A picture is on the display right now (the display is kept on for it). */
     live: function () { return shown && state === 'live'; },
     /** Whether the computer has somewhere to send what you say. */
-    canSay: function () { return deskThere() && desk.say; },
-    state: function () { return { state: state, wanted: wanted, shown: shown, desk: desk, bar: bar, sound: sound, invert: invert }; }
+    canSay: function () { return !!sayTo(); },
+    /** Which page of the computer to say it to (Dewd Desk can be open twice); '' when none can post. */
+    sayTo: sayTo,
+    state: function () {
+      return { state: state, wanted: wanted, shown: shown, desk: pick(), desks: Object.keys(desks).length, from: from, bar: bar, sound: sound, invert: invert };
+    }
   };
 })();

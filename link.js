@@ -460,6 +460,11 @@
     isOn: function () { return on; },
     /** This end's own name for this session: how a message is addressed to one end only. */
     id: function () { return me; },
+    /** Whether the end of that name is still there: heard from lately, and it has not said goodbye. */
+    has: function (id) {
+      var peer = peers[id];
+      return !!(peer && peer.trusted && Date.now() - peer.at < FRESH_MS);
+    },
     /** See beat() above: for a page that has to keep going in a background tab. */
     beat: beat
   };

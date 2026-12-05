@@ -836,7 +836,9 @@
       var ref = ++sayCount;               // which of the things said the computer's answer is about
       note.textContent = 'Sending...';
       saying = { ref: ref, done: finish, timer: window.setTimeout(function () { finish(false, 'silent'); }, 9000) };
-      if (!tell('say', { text: text, ref: ref })) finish(false, 'unlinked');
+      var words = { text: text, ref: ref }, to = D.pc && D.pc.sayTo ? D.pc.sayTo() : '';
+      if (to) words.to = to;              // Dewd Desk open twice on the computer: one page posts it, not both
+      if (!tell('say', words)) finish(false, 'unlinked');
     });
     // The glasses' own composer (dictation, handwriting, keyboard) writes into the field and
     // reports the finished text; then Send is one press away.
@@ -890,7 +892,7 @@
       'My computer shows a window of your own computer here, over Live link: only what you choose to share on its Dewd Desk page, and only while you have My computer open. The picture goes from your computer to these glasses the way a video call does, encrypted; to find a way to each other, both ends ask address servers run by Google and Cloudflare, as video calls do. The display stays on while a picture shows. With your link code, someone else could see what you share.',
       'Say sends the words you write to your computer, which posts them to the Discord channel you set up there.'
     ].forEach(function (text) { copy.appendChild(el('p', '', text)); });
-    copy.appendChild(el('p', 'fine', 'Developer preview 0.5 · Nunito font © The Nunito Project Authors, SIL Open Font License 1.1.'));
+    copy.appendChild(el('p', 'fine', 'Developer preview 0.6 · Nunito font © The Nunito Project Authors, SIL Open Font License 1.1.'));
     screenBody.appendChild(copy);
     var box = el('div', 'stack');
     var done = button('btn main', 'Done', back);

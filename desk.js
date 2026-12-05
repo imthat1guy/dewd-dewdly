@@ -62,6 +62,7 @@
   var session = null;                        // the call to the glasses
   var hook = '';
   var asking = false, announcedAt = 0, beatAt = 0, mapAt = 0, calls = 0, refused = false;
+  var missed = '';                           // why the last try did not reach the glasses: 'way' or 'silent'
   var sayTimes = [], said = [];
 
   function send(type, body) { return !!(can && D.link.isOn() && D.link.send(type, body)); }
@@ -293,6 +294,7 @@
     if (!old) return;
     endSession(true);
     share = null;
+    missed = '';
     old.end();
     old.stream.getTracks().forEach(function (track) {
       try { track.stop(); } catch (error) { /* already stopped */ }
@@ -382,10 +384,12 @@
       if (now === 'connected') {
         mine.state = 'live';
         mine.liveAt = Date.now();
+        missed = '';
         tune();
         if (share) share.draw();             // a still screen sends no frame of its own: here is one to begin with
         paint();
       } else if (now === 'failed' || now === 'closed') {
+        if (!mine.liveAt) missed = 'way';    // it never got there: this page says so (see paint)
         endSession(false);
       }
     };
@@ -425,6 +429,8 @@
   }
   function onMessage(message, role) {
     if (role !== 'remote') return;           // only glasses are listened to; another page of this computer is not
+    // Dewd Desk open twice on this computer? The glasses say which page they mean.
+    if (typeof message.to === 'string' && message.to && message.to !== D.link.id()) return;
     if (message.t === 'look') {
       if (message.on === false) {
         if (session && session.to === message.id) endSession(false);
@@ -440,6 +446,7 @@
       if (session && session.to === message.id) move(whole(message.dx, 12), whole(message.dy, 12), whole(message.zoom, 6));
     } else if (message.t === 'rtc') {
       if (!session || message.to !== D.link.id() || message.id !== session.to || message.sid !== session.sid) return;
+      if (message.kind === 'bye') return endSession(false);      // they took the picture of another Dewd Desk page
       if (message.kind !== 'answer' || typeof message.sdp !== 'string' || session.answered || session.state !== 'connecting') return;
       var mine = session;
       mine.answered = true;
@@ -540,7 +547,10 @@
     beatAt = now;
     if (can && D.link.isOn()) D.link.beat();
     if (session) {
-      if (session.state !== 'live' && now - session.at > OFFER_WAIT_MS) endSession(true);
+      if (session.state !== 'live' && now - session.at > OFFER_WAIT_MS) {
+        missed = session.answered ? 'way' : 'silent';
+        endSession(true);
+      }
       else if (session.goneAt && now - session.goneAt > GONE_MS) endSession(false);
     }
     // A still screen sends no frames of its own. One a second keeps the picture in the glasses whole.
@@ -627,9 +637,11 @@
     $('ice-wrong').hidden = !(GIVEN_ICE && OWN_ICE.length < GIVEN_ICE.length) && !refused;
     var look = $('look-state');
     if (session && session.state === 'live') state(look, 'Your glasses are looking.');
-    else if (session) state(look, 'Sending the picture...', 'wait');
+    else if (session) state(look, missed ? 'Trying again...' : 'Sending the picture...', 'wait');
     else if (!code) state(look, 'Link your glasses first.', 'off');
     else if (!share) state(look, 'Nothing is shared yet.', 'off');
+    else if (status.peers > 0 && missed === 'silent') state(look, 'Last try: your glasses asked for the picture, then did not take it. On them, go back and open My computer again.', 'off');
+    else if (status.peers > 0 && missed) state(look, 'Last try: the picture found no way to your glasses. Both on the same Wi-Fi works best.', 'off');
     else if (status.peers > 0) state(look, 'Ready. Open My computer on your glasses.', 'wait');
     else state(look, 'Shared, and waiting for your glasses.', 'wait');
 
@@ -723,7 +735,7 @@
         return {
           code: code, status: status, hook: !!hook, mode: mode, view: { x: view.x, y: view.y, zoom: view.zoom },
           share: share ? { w: share.w, h: share.h, surface: share.surface, sound: !!share.audio, smooth: share.smooth } : null,
-          session: session ? { state: session.state, to: session.to } : null, calls: calls
+          session: session ? { state: session.state, to: session.to } : null, calls: calls, missed: missed
         };
       },
       move: move,
